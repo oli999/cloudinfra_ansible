@@ -1,0 +1,24 @@
+# prometheus_setup.yml
+--- 
+- name: "Prometheus(감시반장) 설치 및 감시 대상 등록"
+  hosts: localhost
+  connection: local 
+  become: yes
+  # 설치에 필요한 환경 변수 등록 
+  vars:
+    prometheus_targets:
+      node: # 이 이름 (node) 은 마음대로 지을수 있다 -> label 로 활용됨  
+        - targets:
+            - "127.0.0.1:9100" # mgmt 서버 자신 
+            - "172.16.8.201:9100"
+            - "172.16.8.202:9100"
+            - "172.16.8.203:9100"
+          labels:
+            env: "lab"
+  tasks:
+    - name: "Prometheus 설치 및 설정 (collection 활용)"
+      include_role:
+        # 네임스페이스.collection이름.role이름
+        name: prometheus.prometheus.prometheus
+      vars:
+        prometheus_version: "2.47.0"
