@@ -33,3 +33,13 @@ http://172.16.8.200:9090
 ```
 
 <img src="./images/image02.png">
+
+## Grafana 설치
+
+```bash
+# 플레이북으로 설치한다
+ansible-playbook grafana_setup.yml
+
+# 설치후에 mgmt 서버의 3000 port 웹브라우저로 요청해 보기
+
+```
