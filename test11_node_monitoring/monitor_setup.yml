@@ -10,6 +10,7 @@
         update_cache: yes
         state: present
       when: ansible_os_family == "Debian"
+      
     - name: "2. rocky 필수 라이브러리 설치"
       dnf: 
         name: [tar, gzip]

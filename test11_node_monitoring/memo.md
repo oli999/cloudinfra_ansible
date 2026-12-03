@@ -41,5 +41,8 @@ http://172.16.8.200:9090
 ansible-playbook grafana_setup.yml
 
 # 설치후에 mgmt 서버의 3000 port 웹브라우저로 요청해 보기
+http://172.16.8.200:3000
 
 ```
+
+<a href="https://docs.google.com/document/d/1_-d7rULESLuG--20mLw2wCuUkhl1h3rklulSWXHkcRE/edit?tab=t.0#bookmark=id.i8pi48uwgt98">실습링크</a>
