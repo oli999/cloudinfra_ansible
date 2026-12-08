@@ -1,0 +1,30 @@
+# postgre_backup.yml
+---
+- name: PostgreSQL 전체 백업 (pg_dumpall)
+  hosts: 172.16.1.201
+  become: yes
+
+  # 필요한 변수 미리 선언
+  vars: 
+    remote_backup_path: "/tmp/all_backup.sql"
+    local_backup_path: "./backups/all_backup.sql"
+  
+  tasks:
+    - name: 1. mgmt 에 백업 폴더 생성한다
+      delegate_to: localhost
+      become: no
+      file: 
+        path: "./backups"
+        state: directory
+        mode: "0755"
+    - name: 2. pg_dumpall 실행 (계정 + 모든DB + 데이터)
+      command: pg_dumpall -f {{ remote_backup_path }}
+      args:
+        chdir: /tmp
+      become: yes
+      become_user: postgres
+    - name: 3. 백업 파일을 가져오기
+      fetch:
+        src: "{{ remote_backup_path }}"
+        dest: "{{ local_backup_path }}"
+        flat: yes

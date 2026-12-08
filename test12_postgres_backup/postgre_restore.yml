@@ -1,0 +1,24 @@
+# postgres_restore.yml
+- name: postgresql 전체 복구
+  hosts: 172.16.1.202
+  become: yes
+
+  vars:
+    local_backup_path: "./backups/all_backup.sql"
+    remote_restore_path: "/tmp/all_backup.sql"
+  
+  tasks:
+    - name: 1. 백업파일을 신규 노드로 전송
+      copy:
+        src: "{{ local_backup_path }}"
+        dest: "{{ remote_restore_path }}"
+        owner: postgres
+        group: postgres
+        mode: '0644'
+
+    - name: 2. 백업 파일 실행해서 복구하기
+      command: psql -d postgres -f {{ remote_restore_path }}
+      args:
+        chdir: /tmp
+      become: yes
+      become_user: postgres
