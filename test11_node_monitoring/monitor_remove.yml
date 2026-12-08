@@ -1,0 +1,37 @@
+# monitor_remove.yml
+
+---
+- name: "모니터링 기초: Node Exporter 제거"
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: "1. Node Exporter 서비스 중지"
+      systemd:
+        name: node_exporter
+        state: stopped
+      ignore_errors: yes # 서비스가 없어도 계속 진행
+
+    - name: "2. Node Exporter 서비스 등록파일 삭제"
+      file:
+        path: "/etc/systemd/system/node_exporter.service"
+        state: absent
+
+    - name: "3. Node Exporter 실행 파일 삭제"
+      file:
+        path: "/usr/local/bin/node_exporter"
+        state: absent
+
+    - name: "4. Node Exporter 압축 해제 경로 삭제"
+      file:
+        path: "/tmp/node_exporter-1.7.0.linux-amd64"
+        state: absent
+
+    - name: "5. Node Exporter 압축파일 삭제"
+      file:
+        path: "/tmp/node_exporter.tar.gz"
+        state: absent
+
+    - name: "6. systemd 데몬 리로드"
+      systemd:
+        daemon_reload: yes

@@ -1,0 +1,54 @@
+# grafana_remove.yml
+
+---
+- name: "시각화 도구: Grafana 제거 (RedHat & Debian/Ubuntu 호환)"
+  hosts: localhost
+  connection: local
+  become: yes
+
+  tasks:
+    - name: "플랫폼 정보 수집"
+      ansible.builtin.setup:
+        gather_subset: min
+
+    # RedHat 계열 제거
+    - name: "Grafana 제거 (RedHat 계열)"
+      when: ansible_facts['os_family'] == "RedHat"
+      ansible.builtin.dnf:
+        name: grafana
+        state: absent
+
+    - name: "Grafana 저장소 제거 (RedHat 계열)"
+      when: ansible_facts['os_family'] == "RedHat"
+      ansible.builtin.file:
+        path: /etc/yum.repos.d/grafana.repo
+        state: absent
+
+    # Debian 계열 제거
+    - name: "Grafana 제거 (Debian 계열)"
+      when: ansible_facts['os_family'] == "Debian"
+      ansible.builtin.apt:
+        name: grafana
+        state: absent
+        purge: yes
+
+    - name: "Grafana APT 저장소 제거 (Debian 계열)"
+      when: ansible_facts['os_family'] == "Debian"
+      ansible.builtin.apt_repository:
+        repo: "deb https://packages.grafana.com/oss/deb stable main"
+        state: absent
+        filename: grafana
+
+    - name: "Grafana GPG 키 제거 (Debian 계열)"
+      when: ansible_facts['os_family'] == "Debian"
+      ansible.builtin.apt_key:
+        url: https://packages.grafana.com/gpg.key
+        state: absent
+
+    # 공통: 서비스 중지 및 비활성화
+    - name: "Grafana 서비스 중지 및 비활성화"
+      systemd:
+        name: grafana-server
+        state: stopped
+        enabled: no
+      

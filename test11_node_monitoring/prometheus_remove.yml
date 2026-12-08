@@ -1,0 +1,39 @@
+# prometheus_remove.yml
+
+---
+- name: "감시반장(Prometheus) 제거"
+  hosts: localhost
+  connection: local
+  become: yes
+
+  tasks:
+    - name: "Prometheus 서비스 중지"
+      ansible.builtin.systemd:
+        name: prometheus
+        state: stopped
+        enabled: false
+      ignore_errors: yes
+
+    - name: "Prometheus 패키지 제거"
+      ansible.builtin.yum:
+        name: prometheus
+        state: absent
+      ignore_errors: yes
+
+    - name: "Prometheus 바이너리 삭제"
+      ansible.builtin.file:
+        path: /usr/local/bin/prometheus
+        state: absent
+      ignore_errors: yes
+
+    - name: "Prometheus 데이터 디렉토리 삭제"
+      ansible.builtin.file:
+        path: /var/lib/prometheus
+        state: absent
+      ignore_errors: yes
+
+    - name: "Prometheus 설정 디렉토리 삭제"
+      ansible.builtin.file:
+        path: /etc/prometheus
+        state: absent
+      ignore_errors: yes
